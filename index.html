@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="te"><head><meta charset="utf-8">
-<meta name="build" content="2026-12-21-51">
+<meta name="build" content="2026-12-21-52">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18864,9 +18864,12 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     if (!Array.isArray(list)) list = [];
     var have = {};
     list.forEach(function (p) { if (p && p.remoteId) have[p.remoteId] = 1; });
+    var gone = [];
+    try { var dv1 = JSON.parse(localStorage.getItem('prarthana_dismissed') || '[]'); if (Array.isArray(dv1)) gone = gone.concat(dv1); } catch (e) {}
+    try { var dv2 = JSON.parse(localStorage.getItem('pj:dismissed') || '[]'); if (Array.isArray(dv2)) gone = gone.concat(dv2); } catch (e) {}
     var added = 0;
     items.forEach(function (it) {
-      if (!it || !it.id || have[it.id]) return;
+      if (!it || !it.id || have[it.id] || gone.indexOf(it.id) > -1) return;
       list.unshift({
         id: 'pm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         name: String(it.name || '\u0C2E\u0C46\u0C02\u0C2C\u0C30\u0C4D'),
