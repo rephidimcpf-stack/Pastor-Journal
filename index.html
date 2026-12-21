@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="te"><head><meta charset="utf-8">
-<meta name="build" content="2026-12-21-50">
+<meta name="build" content="2026-12-21-51">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21371,4 +21371,14 @@ textarea{line-height:1.55}
  swap();setInterval(swap,2000);
 })();
 </script>
+
+<style id="pro-pc">
+/* Dock is mobile-only, so on PC the floating Pro button returns */
+@media (min-width:761px){
+  #propk-btn{display:block!important;bottom:24px;right:22px}
+}
+@media (max-width:760px){
+  #propk-btn{display:none!important}
+}
+</style>
 </body></html>
