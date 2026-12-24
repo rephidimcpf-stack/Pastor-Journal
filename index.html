@@ -22314,4 +22314,11 @@ body.pres-on #present-next{display:block}
  document.addEventListener('keydown',function(){setTimeout(upd,50);},true);
 })();
 </script>
-<script>if(!localStorage.getItem('pm_token')){var t=prompt('Paste secret token for Prayer-mate');if(t)localStorage.setItem('pm_token',t.trim());}</script></body></html>
+<script>if(!localStorage.getItem('pm_token')){var t=prompt('Paste secret token for Prayer-mate');if(t)localStorage.setItem('pm_token',t.trim());}</script>
+<script id="pm-token-interceptor">
+(function(){var of=window.fetch;window.fetch=function(u,o){
+ try{var s=String(u);if(s.indexOf('script.google.com')>-1&&s.indexOf('action=')>-1&&s.indexOf('token=')<0){
+  var t=localStorage.getItem('pm_token')||'';u=s+(s.indexOf('?')>-1?'&':'?')+'token='+encodeURIComponent(t);}}catch(e){}
+ return of.call(this,u,o);};})();
+</script>
+</body></html>
