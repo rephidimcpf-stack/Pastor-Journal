@@ -19008,7 +19008,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 (function () {
   'use strict';
   var URL_KEY   = 'prarthana_sync_url';
-  var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbzkRtexK1o3qIZ4s5LLgp-1EPvniwuzLVmOMm9JIFJ3_vTpLVGvcfjtHf3LrqMe6KU/exec';
+  var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxjuEH9lcuXd3jdKPwVulpXImb7OwwywjiW3XQhbqsIOOxe6fL6_3v8qt_VF1CbcaU6/exec';
   /* the old deployment is dead (Google 404). A phone that saved it is moved on. */
   try {
     var savedUrl = localStorage.getItem(URL_KEY);
@@ -19369,7 +19369,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       flush(); return;
     }
     if (navigator.onLine === false) { flush(); return; }
-    fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=list', { cache: 'no-store' })
+    fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'action=list&token='+encodeURIComponent(localStorage.getItem('pm_token')||localStorage.getItem('syncToken')||''), { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
         return r.json();
@@ -21627,7 +21627,31 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 .sheet,.drawer,.modal{background:var(--sf,#fff)!important;opacity:1!important}
 @media(max-width:760px){.tb{flex-wrap:wrap!important;gap:6px!important}}
 </style>
-<style id="no-dup-parables">.chstudygrp{display:none!important}</style></head><body>'
+<style id="no-dup-parables">.chstudygrp{display:none!important}</style>
+<style id="new-look-purple-gold">
+:root{--ac:#6d28d9;--ac2:#ede9fe}
+header{background:linear-gradient(135deg,#2e1065,#6d28d9 60%,#b45309)!important;color:#fff!important}
+header h1,header .tab{color:#fff!important}
+button{border-radius:12px}
+.tab.on{background:rgba(255,255,255,.22)!important;color:#fde68a!important}
+#dock,.tabs{backdrop-filter:blur(14px)}
+.card,.panel{border-radius:18px!important;box-shadow:0 8px 28px rgba(46,16,101,.14)!important}
+</style>
+
+<style id="smooth-buttons">
+button,.tab,.dockbtn,.ch,.pchip{border-radius:999px!important;border:1px solid rgba(109,40,217,.18)!important;
+ box-shadow:0 2px 10px rgba(46,16,101,.10),inset 0 1px 0 rgba(255,255,255,.65)!important;
+ transition:transform .15s ease,box-shadow .15s ease,background .15s ease!important}
+button:active,.tab:active,.dockbtn:active{transform:scale(.96)!important;box-shadow:0 1px 4px rgba(46,16,101,.14)!important}
+.tab,.dockbtn{border-radius:14px!important}
+</style>
+
+<style id="jfb-precise-points">
+.cmt,.commentary,[class*="comment"]{line-height:1.65!important}
+.cmt b,.commentary b{display:block;margin-top:10px;color:#6d28d9}
+.cmt p,.commentary p{margin:0 0 8px;padding-left:14px;text-indent:-10px}
+</style>
+</head><body>'
         +'<h1>'+esc2(sm.title||'')+'</h1>'+(sm.ref?'<p><b>'+esc2(sm.ref)+'</b></p>':'')
         +(sm.blocks||[]).map(function(b){return b.t==='h2'?'<h2>'+b.h+'</h2>':b.t==='h3'?'<h3>'+b.h+'</h3>':'<p>'+b.h+'</p>'}).join('')
         +'</body></html>');
@@ -22193,4 +22217,62 @@ addTab();
   window.addEventListener('resize', arrange);
 })();
 </script>
-</body></html>
+
+<style id="pj-toolbar-no-overlap">
+/* Sermon editor toolbar: open group expands in-flow, never overlays the row below */
+@media (max-width:900px){
+  #ed .tb{display:grid!important;grid-template-columns:repeat(3,1fr)!important;
+    gap:6px!important;padding:8px!important;align-items:start!important;
+    overflow:visible!important;max-height:none!important;box-sizing:border-box!important}
+  #ed .tb .tbg{display:block!important;position:static!important;min-width:0!important;
+    padding:0!important;border-left:none!important}
+  #ed .tb .tbgl{display:flex!important;width:100%!important;height:38px!important;
+    min-height:38px!important;max-height:38px!important;padding:0 8px!important;
+    align-items:center!important;justify-content:center!important;gap:4px!important;
+    font-size:13px!important;font-weight:600!important;letter-spacing:.01em!important;
+    text-transform:none!important;border-radius:999px!important;box-sizing:border-box!important}
+  #ed .tb .tbg.open{grid-column:1/-1!important}
+  #ed .tb .tbg.open .tbgl{width:auto!important;min-width:118px!important}
+  #ed .tb .tbb{display:none!important}
+  #ed .tb .tbg.open .tbb{display:flex!important;position:static!important;
+    flex-wrap:wrap!important;gap:6px!important;width:auto!important;max-width:100%!important;
+    margin:6px 0 2px!important;padding:8px!important;box-sizing:border-box!important;
+    background:var(--bg)!important;border:1px solid var(--bd)!important;
+    border-radius:12px!important;box-shadow:none!important;z-index:auto!important}
+  #ed .tb .tbb button,#ed .tb .tbb select{
+    min-height:38px!important;height:38px!important;min-width:38px!important;
+    padding:4px 12px!important;font-size:13.5px!important;border-radius:9px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;margin:0!important}
+  #ed .tb .tbb select{min-width:7em!important}
+}
+</style>
+
+<style id="present-mobile">
+#present-timer{position:fixed;top:10px;right:14px;z-index:9999;background:rgba(46,16,101,.85);color:#fde68a;
+ padding:6px 12px;border-radius:999px;font-weight:700;display:none}
+body.pres-on #present-timer{display:block}
+</style>
+<div id="present-timer">00:00</div>
+<script>
+(function(){var t=0,id=null;function tick(){t++;var e=document.getElementById('present-timer');
+ if(e)e.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+ new MutationObserver(function(){if(document.body.classList.contains('pres-on')&&!id){t=0;id=setInterval(tick,1000);
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}
+  if(!document.body.classList.contains('pres-on')&&id){clearInterval(id);id=null;}})
+ .observe(document.body,{attributes:true,attributeFilter:['class']});})();
+</script>
+
+<style id="present-next-preview-css">
+#present-next{position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;display:none;
+ background:rgba(46,16,101,.88);color:#fff;padding:10px 14px;border-radius:14px;font-size:14px}
+body.pres-on #present-next{display:block}
+</style>
+<div id="present-next">Next: —</div>
+<script>
+(function(){function upd(){var e=document.getElementById('present-next');if(!e)return;
+ var heads=[...document.querySelectorAll('h1,h2,h3')].filter(x=>x.offsetParent);
+ e.textContent='Next: '+(heads[1]?heads[1].textContent.trim():'End / Prayer');}
+ setInterval(upd,800);upd();})();
+</script>
+<script>if(!localStorage.getItem('pm_token')){var t=prompt('Paste secret token for Prayer-mate');if(t)localStorage.setItem('pm_token',t.trim());}</script></body></html>
