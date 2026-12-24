@@ -17422,7 +17422,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       if (!html) { fail(); return; }
       /* srcdoc keeps both apps on this page's own origin, so their notes save
          the same way the Bible's do — a blob: URL would be cut off from storage */
-      fr.srcdoc = html;
+      fr.srcdoc = (window.__pjInjectToken ? window.__pjInjectToken(html) : html);
       fr.setAttribute('data-loaded', '1');
     }).catch(fail);
   }
@@ -22314,11 +22314,23 @@ body.pres-on #present-next{display:block}
  document.addEventListener('keydown',function(){setTimeout(upd,50);},true);
 })();
 </script>
-<script>if(!localStorage.getItem('pm_token')){var t=prompt('Paste secret token for Prayer-mate');if(t)localStorage.setItem('pm_token',t.trim());}</script>
-<script id="pm-token-interceptor">
-(function(){var of=window.fetch;window.fetch=function(u,o){
- try{var s=String(u);if(s.indexOf('script.google.com')>-1&&s.indexOf('action=')>-1&&s.indexOf('token=')<0){
-  var t=localStorage.getItem('pm_token')||'';u=s+(s.indexOf('?')>-1?'&':'?')+'token='+encodeURIComponent(t);}}catch(e){}
- return of.call(this,u,o);};})();
+<script id="pm-token-fix">
+(function(){
+var CODE = "(function(){if(window.__pjTokenWrapped)return;window.__pjTokenWrapped=1;\nvar KEYS=['pj:syncToken','pm_token','syncToken'];\nfunction tok(){try{for(var i=0;i<KEYS.length;i++){var v=localStorage.getItem(KEYS[i]);if(v&&String(v).trim())return String(v).trim();}}catch(e){}return '';}\nfunction store(t){try{for(var i=0;i<KEYS.length;i++)localStorage.setItem(KEYS[i],t);}catch(e){}}\nvar t0=tok();if(t0)store(t0);\ntry{var proto=Object.getPrototypeOf(localStorage);if(proto&&!proto.__pjTokKey){var origSet=proto.setItem;proto.setItem=function(k,v){origSet.call(this,k,v);try{if(KEYS.indexOf(k)>-1&&v&&String(v).trim()){for(var i=0;i<KEYS.length;i++)origSet.call(this,KEYS[i],String(v).trim());}}catch(e){}};proto.__pjTokKey=1;}}catch(e){}\nfunction withToken(url){var tk=tok();if(!tk){try{var p=prompt('Paste secret token for Prayer-mate');if(p&&p.trim()){store(p.trim());tk=p.trim();}}catch(e){}}if(!tk){try{alert('Prayer-mate token missing - paste the secret token in Pro > Sync link, then try again.');}catch(e){}return url;}if(/[?&]token=/.test(url))return url.replace(/([?&])token=[^&]*/,'$1token='+encodeURIComponent(tk));return url+(url.indexOf('?')>-1?'&':'?')+'token='+encodeURIComponent(tk);}\nfunction isScript(u){return String(u).indexOf('script.google.com')>-1;}\nvar of=window.fetch;\nif(of){window.fetch=function(u,o){try{var url=(u&&u.url)?u.url:String(u);if(isScript(url)){var nu=withToken(url);o=o||{};if(o.body&&typeof o.body==='string'){try{var j=JSON.parse(o.body);if(j&&j.action){j.token=tok();o=Object.assign({},o,{body:JSON.stringify(j)});}}catch(e){}}else if(o.body&&typeof URLSearchParams!=='undefined'&&o.body instanceof URLSearchParams){if(!o.body.get('token'))o.body.set('token',tok());}else if(o.body&&typeof FormData!=='undefined'&&o.body instanceof FormData){if(!o.body.get('token'))o.body.append('token',tok());}if(u&&u.url){return of.call(this,new Request(nu,o));}u=nu;}}catch(e){}return of.call(this,u,o);};}\ntry{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(isScript(u))arguments[1]=withToken(String(u));}catch(e){}return ox.apply(this,arguments);};}catch(e){}\ntry{if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){try{if(isScript(u))u=withToken(String(u));}catch(e){}return ob(u,d);};}}catch(e){}\n})();";
+try{ eval(CODE); }catch(e){}
+window.__pjInjectToken = function(html){
+  try{
+    if(!html || html.indexOf('__pjTokenWrapped') > -1) return html;
+    var tag = '<script>' + CODE + '<\/script>';
+    var m = /<head[^>]*>/i.exec(html);
+    if(m){ var j = m.index + m[0].length; return html.slice(0,j) + tag + html.slice(j); }
+    return tag + html;
+  }catch(e){ return html; }
+};
+try{
+  var has = localStorage.getItem('pj:syncToken') || localStorage.getItem('pm_token') || localStorage.getItem('syncToken');
+  if(!has){ var t = prompt('Paste secret token for Prayer-mate'); if(t && t.trim()){ localStorage.setItem('pj:syncToken', t.trim()); } }
+}catch(e){}
+})();
 </script>
 </body></html>
