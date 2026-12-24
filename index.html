@@ -22264,15 +22264,54 @@ body.pres-on #present-timer{display:block}
 </script>
 
 <style id="present-next-preview-css">
-#present-next{position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;display:none;
- background:rgba(46,16,101,.88);color:#fff;padding:10px 14px;border-radius:14px;font-size:14px}
+#present-next{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);
+ z-index:40;display:none;pointer-events:none;
+ background:rgba(46,16,101,.88);color:#fff;padding:7px 12px;border-radius:999px;font-size:13px;
+ line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ transition:bottom .2s ease}
 body.pres-on #present-next{display:block}
 </style>
 <div id="present-next">Next: —</div>
 <script>
-(function(){function upd(){var e=document.getElementById('present-next');if(!e)return;
- var heads=[...document.querySelectorAll('h1,h2,h3')].filter(x=>x.offsetParent);
- e.textContent='Next: '+(heads[1]?heads[1].textContent.trim():'End / Prayer');}
- setInterval(upd,800);upd();})();
+(function(){
+ function clean(t){return String(t||'').replace(/\s+/g,' ').trim();}
+ function label(blk){
+  if(!blk)return '';
+  var ref=blk.querySelector('.scrref');
+  if(ref&&clean(ref.textContent))return clean(ref.textContent);
+  var bt=blk.querySelector('.bt')||blk;
+  var h=bt.querySelector('h1,h2,h3,h4,h5,h6');
+  if(h&&clean(h.textContent))return clean(h.textContent);
+  var clone=bt.cloneNode(true);
+  clone.querySelectorAll('br').forEach(function(n){n.replaceWith('\n');});
+  clone.querySelectorAll('p,div,li').forEach(function(n){n.appendChild(document.createTextNode('\n'));});
+  var lines=String(clone.textContent||'').split('\n').map(clean).filter(Boolean);
+  return lines[0]||'';
+ }
+ function upd(){
+  var e=document.getElementById('present-next');if(!e)return;
+  if(!document.body.classList.contains('pres-on'))return;
+  var pres=document.getElementById('pres');
+  var box=document.getElementById('pb2');
+  if(!pres||!box||!pres.classList.contains('pres-ser')){e.style.display='none';return;}
+  e.style.display='';
+  var pb=pres.querySelector('.pb');
+  e.style.bottom=(pres.classList.contains('showbar')&&pb)?(pb.offsetHeight+10)+'px':'';
+  var vis=[].slice.call(box.querySelectorAll('.blk:not(.hid)'));
+  var cur=vis.findIndex(function(b){return b.classList.contains('cur');});
+  if(cur<0&&typeof window._presSerPi==='number')cur=Math.min(window._presSerPi,vis.length-1);
+  var txt='End / Prayer';
+  for(var i=cur+1;i<vis.length;i++){
+   var l=label(vis[i]);
+   if(l){txt=l;break;}
+  }
+  var out='Next: '+txt;
+  if(e.textContent!==out)e.textContent=out;
+ }
+ setInterval(upd,300);upd();
+ document.addEventListener('click',function(){setTimeout(upd,50);},true);
+ document.addEventListener('touchend',function(){setTimeout(upd,50);},true);
+ document.addEventListener('keydown',function(){setTimeout(upd,50);},true);
+})();
 </script>
 <script>if(!localStorage.getItem('pm_token')){var t=prompt('Paste secret token for Prayer-mate');if(t)localStorage.setItem('pm_token',t.trim());}</script></body></html>
