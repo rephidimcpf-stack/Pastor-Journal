@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="te"><head><meta charset="utf-8">
-<meta name="build" content="2027-01-01-mobile-compact-all">
+<meta name="build" content="2027-01-01-present-bible-full">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4733,6 +4733,7 @@ function idbSet(k,v){
 }
 let stateTimer=null,stateDirty=false;
 function save(){
+  if(!window.__pjBootDone&&!DB.db)return true; /* never overwrite stored data before boot load finishes */
   try{localStorage.setItem('tb:set',JSON.stringify({set:S.set}))}catch(e){}
   if(!DB.db){                                  /* fallback: old behaviour */
     try{localStorage.setItem('tb',JSON.stringify(S));return true}
@@ -9358,7 +9359,7 @@ function blocksHTML(bl,ed){
         '</div></div>';
     }
     if(b.t==='img'||b.t==='pdf'){
-      const cap=esc(String(b.h||'').replace(/<[^>]*>/g,''));
+      const capRaw=String(b.h||'');const capM=capRaw.match(/class="attcap"[^>]*>([\s\S]*?)<\/div>/);const cap=esc(capM?capM[1].replace(/<[^>]*>/g,''):capRaw);
       const meta=esc(b.name||(b.t==='pdf'?'PDF':'Image'))+(b.size?' \u00B7 '+attSize(b.size):'')+(b.pages?' \u00B7 '+b.pages+' page'+(b.pages===1?'':'s'):'');
       const inner=b.t==='img'
         ? '<img class="attimg" src="'+b.src+'" alt="'+esc(b.name||'Sermon image')+'" title="Tap to enlarge">'
@@ -10211,7 +10212,7 @@ function renderEd(){
     const M={'# ':'h1','## ':'h2','### ':'h3','- ':'ul','* ':'ul','1. ':'num','[] ':'todo','[ ] ':'todo','> ':'quote','``` ':'code','--- ':'hr'};
     const nt=M[el.textContent];
     if(nt){cur.blocks[i]={t:nt,h:''};paintBlocks();focusB(nt==='hr'?i+1:i);pushHist();touch();return}
-    cur.blocks[i].h=el.innerHTML;
+    if(cur.blocks[i].t!=='img'&&cur.blocks[i].t!=='pdf')cur.blocks[i].h=el.innerHTML;
     /* an emptied toggle becomes a plain line instead of a stray arrow with no title */
     if(cur.blocks[i].t==='toggle'&&isBlockEmpty(el)){
       cur.blocks[i].t='p';b.dataset.t='p';b.classList.remove('open');
@@ -13822,6 +13823,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 window.__state=()=>S;                       /* handy for diagnostics */
+window.__pjBootDone=1;
 applySet();
 render();
 /* no IndexedDB means nothing survives a reload — say so instead of letting a restore
@@ -21713,7 +21715,7 @@ body.pres-on #present-next{display:block}
 </script>
 <script id="pm-token-fix">
 (function(){
-var CODE = "(function(){if(window.__pjTokenWrapped)return;window.__pjTokenWrapped=1;\nvar KEYS=['pj:syncToken','pm_token','syncToken'];\nfunction tok(){try{for(var i=0;i<KEYS.length;i++){var v=localStorage.getItem(KEYS[i]);if(v&&String(v).trim())return String(v).trim();}}catch(e){}return '';}\nfunction store(t){try{for(var i=0;i<KEYS.length;i++)localStorage.setItem(KEYS[i],t);}catch(e){}}\nvar t0=tok();if(t0)store(t0);\ntry{var proto=Object.getPrototypeOf(localStorage);if(proto&&!proto.__pjTokKey){var origSet=proto.setItem;proto.setItem=function(k,v){origSet.call(this,k,v);try{if(KEYS.indexOf(k)>-1&&v&&String(v).trim()){for(var i=0;i<KEYS.length;i++)origSet.call(this,KEYS[i],String(v).trim());}}catch(e){}};proto.__pjTokKey=1;}}catch(e){}\nfunction withToken(url){var tk=tok();if(!tk){try{var p=prompt('Paste secret token for Prayer-mate');if(p&&p.trim()){store(p.trim());tk=p.trim();}}catch(e){}}if(!tk){try{alert('Prayer-mate token missing - paste the secret token in Pro > Sync link, then try again.');}catch(e){}return url;}if(/[?&]token=/.test(url))return url.replace(/([?&])token=[^&]*/,'$1token='+encodeURIComponent(tk));return url+(url.indexOf('?')>-1?'&':'?')+'token='+encodeURIComponent(tk);}\nfunction isScript(u){return String(u).indexOf('script.google.com')>-1;}\nvar of=window.fetch;\nif(of){window.fetch=function(u,o){try{var url=(u&&u.url)?u.url:String(u);if(isScript(url)){var nu=withToken(url);o=o||{};if(o.body&&typeof o.body==='string'){try{var j=JSON.parse(o.body);if(j&&j.action){j.token=tok();o=Object.assign({},o,{body:JSON.stringify(j)});}}catch(e){}}else if(o.body&&typeof URLSearchParams!=='undefined'&&o.body instanceof URLSearchParams){if(!o.body.get('token'))o.body.set('token',tok());}else if(o.body&&typeof FormData!=='undefined'&&o.body instanceof FormData){if(!o.body.get('token'))o.body.append('token',tok());}if(u&&u.url){return of.call(this,new Request(nu,o));}u=nu;}}catch(e){}return of.call(this,u,o);};}\ntry{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(isScript(u))arguments[1]=withToken(String(u));}catch(e){}return ox.apply(this,arguments);};}catch(e){}\ntry{if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){try{if(isScript(u))u=withToken(String(u));}catch(e){}return ob(u,d);};}}catch(e){}\n})();";
+var CODE = "(function(){if(window.__pjTokenWrapped)return;window.__pjTokenWrapped=1;\nvar KEYS=['pj:syncToken','pm_token','syncToken'];\nfunction tok(){try{for(var i=0;i<KEYS.length;i++){var v=localStorage.getItem(KEYS[i]);if(v&&String(v).trim())return String(v).trim();}}catch(e){}return '';}\nfunction store(t){try{for(var i=0;i<KEYS.length;i++)localStorage.setItem(KEYS[i],t);}catch(e){}}\nvar t0=tok();if(t0)store(t0);\ntry{var proto=Object.getPrototypeOf(localStorage);if(proto&&!proto.__pjTokKey){var origSet=proto.setItem;proto.setItem=function(k,v){origSet.call(this,k,v);try{if(KEYS.indexOf(k)>-1&&v&&String(v).trim()){for(var i=0;i<KEYS.length;i++)origSet.call(this,KEYS[i],String(v).trim());}}catch(e){}};proto.__pjTokKey=1;}}catch(e){}\nfunction withToken(url){var tk=tok();if(!tk){return url;}if(/[?&]token=/.test(url))return url.replace(/([?&])token=[^&]*/,'$1token='+encodeURIComponent(tk));return url+(url.indexOf('?')>-1?'&':'?')+'token='+encodeURIComponent(tk);}\nfunction isScript(u){return String(u).indexOf('script.google.com')>-1;}\nvar of=window.fetch;\nif(of){window.fetch=function(u,o){try{var url=(u&&u.url)?u.url:String(u);if(isScript(url)){var nu=withToken(url);o=o||{};if(o.body&&typeof o.body==='string'){try{var j=JSON.parse(o.body);if(j&&j.action){j.token=tok();o=Object.assign({},o,{body:JSON.stringify(j)});}}catch(e){}}else if(o.body&&typeof URLSearchParams!=='undefined'&&o.body instanceof URLSearchParams){if(!o.body.get('token'))o.body.set('token',tok());}else if(o.body&&typeof FormData!=='undefined'&&o.body instanceof FormData){if(!o.body.get('token'))o.body.append('token',tok());}if(u&&u.url){return of.call(this,new Request(nu,o));}u=nu;}}catch(e){}return of.call(this,u,o);};}\ntry{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(isScript(u))arguments[1]=withToken(String(u));}catch(e){}return ox.apply(this,arguments);};}catch(e){}\ntry{if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){try{if(isScript(u))u=withToken(String(u));}catch(e){}return ob(u,d);};}}catch(e){}\n})();";
 try{ eval(CODE); }catch(e){}
 window.__pjInjectToken = function(html){
   try{
@@ -21724,10 +21726,7 @@ window.__pjInjectToken = function(html){
     return tag + html;
   }catch(e){ return html; }
 };
-try{
-  var has = localStorage.getItem('pj:syncToken') || localStorage.getItem('pm_token') || localStorage.getItem('syncToken');
-  if(!has){ var t = prompt('Paste secret token for Prayer-mate'); if(t && t.trim()){ localStorage.setItem('pj:syncToken', t.trim()); } }
-}catch(e){}
+/* No token prompt on load: prompt only when a Prayer-mate sync action runs. */
 })();
 </script>
 
@@ -22256,12 +22255,20 @@ body.preview-mode #present-timer,body.preview-mode #present-next{display:none!im
     'pj:dismissed','prarthana_synced_ids','pj:reqSeen','pj:reqQueue','sp:prep',
     'pj:settings','pj:readDays','pj:pattern','pj:preachLog','pj:versions','pj:voice'];
   function parse(v){try{return JSON.parse(v)}catch(e){return undefined}}
+  function scrub(o){
+    if(Array.isArray(o)){o.forEach(scrub);return o}
+    if(o&&typeof o==='object'){Object.keys(o).forEach(function(k){
+      if(/^(pin|token|syncToken|syncUrl|syncLink|secret|password|apiKey)$/i.test(k))delete o[k];
+      else scrub(o[k]);
+    })}
+    return o;
+  }
   window.__pjBackupPayload=function(){
     var out;
-    try{out=JSON.parse(JSON.stringify(S))}catch(e){out={}}
+    try{out=scrub(JSON.parse(JSON.stringify(S)))}catch(e){out={}}
     var local={};
     KEYS.forEach(function(k){
-      try{var v=localStorage.getItem(k);if(v!==null)local[k]=v}catch(e){}
+      try{var v=localStorage.getItem(k);if(v!==null){var pv=parse(v);local[k]=(pv===undefined?v:JSON.stringify(scrub(pv)))}}catch(e){}
     });
     out.__pj={v:1,at:new Date().toISOString(),local:local};
     return out;
@@ -22294,6 +22301,7 @@ body.preview-mode #present-timer,body.preview-mode #present-next{display:none!im
     KEYS.forEach(function(k){
       if(typeof local[k]!=='string')return;
       try{
+        var inc=parse(local[k]);if(inc!==undefined&&typeof scrub==='function')local[k]=JSON.stringify(scrub(inc));
         if(replace){localStorage.setItem(k,local[k]);n++;return}
         var mineRaw=localStorage.getItem(k);
         if(mineRaw===null){localStorage.setItem(k,local[k]);n++;return}
@@ -23190,8 +23198,8 @@ function ensureSearchingLabel(dlg,scope){
     bar.parentNode.insertBefore(lab,bar.nextSibling);
   }
   var parts=scope==='ser'?['Sermons','Notes','Word comments']
-        :scope==='both'?['Verses','Notes','Word comments','Sermons']
-        :['Verses','Notes','Word comments'];
+        :scope==='both'?['Notes','Word comments','Verses','Sermons']
+        :['Notes','Word comments','Verses'];
   var whole=dlg.querySelector('#swhole'),mcase=dlg.querySelector('#scase');
   var test=dlg.querySelector('#stest'),book=dlg.querySelector('#sbook');
   var filt=[];
@@ -24710,8 +24718,9 @@ function openBank(){
   var favOnly=false;
   function allCats(){
     var m={};
-    S.illus.forEach(function(x){catsOf(x).forEach(function(t){
-      var k=t.toLowerCase();if(!m[k])m[k]={name:t,n:0};m[k].n++;
+    S.illus.forEach(function(x){var seen={};catsOf(x).forEach(function(t){
+      var lab=CATTE[t.toLowerCase()]||t;if(seen[lab])return;seen[lab]=1;
+      if(!m[lab])m[lab]={name:t,n:0};m[lab].n++;
     })});
     return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.n-a.n||a.name.localeCompare(b.name)});
   }
@@ -24731,7 +24740,7 @@ function openBank(){
       if(favOnly&&!x.fav)return false;
       var cs=catsOf(x);
       if(cat==='__none'&&cs.length)return false;
-      if(cat&&cat!=='__none'&&!cs.some(function(t){return t.toLowerCase()===cat.toLowerCase()}))return false;
+      if(cat&&cat!=='__none'&&!cs.some(function(t){return t.toLowerCase()===cat.toLowerCase()||(CATTE[t.toLowerCase()]||t)===(CATTE[cat.toLowerCase()]||cat)}))return false;
       if(!q)return true;
       var hay=[x.title,x.text,x.app,x.kw,x.te,x.ref,x.tags,x.search,
         cs.map(function(t){return CATTE[t.toLowerCase()]||''}).join(' ')].join(' ').toLowerCase();
@@ -24908,7 +24917,7 @@ body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .blk.attblk.cur .at
   }
   function chainify(bt){
     if(!bt||bt.classList.contains('pa-chain-done'))return false;
-    if(bt.querySelector('mark.kw,.scrref,a,img,.attimg'))return false;
+    if(bt.querySelector('.scrref,a,img,.attimg,.vref'))return false;
     var txt=(bt.textContent||'').replace(/\s+/g,' ').trim();
     if(txt.indexOf('→')<0&&txt.indexOf('->')<0)return false;
     var parts=txt.split(/\s*(?:→|->)\s*/).map(function(x){return x.trim();}).filter(Boolean);
@@ -25123,7 +25132,7 @@ body.pres-on:not(.preview-mode) #pmf-build{display:block}
 </style>
 <script id="present-mobile-card-fit">
 (function(){
-  var BUILD='2027-01-01-mobile-compact-all';
+  var BUILD='2027-01-01-present-bible-full';
   function stamp(){
     var e=document.getElementById('pmf-build');
     if(!e){e=document.createElement('div');e.id='pmf-build';document.body.appendChild(e);}
@@ -25231,7 +25240,7 @@ body.pres-on:not(.preview-mode) #pmf-build{
 </style>
 <script id="present-clean-mobile">
 (function(){
-  var BUILD='2027-01-01-mobile-compact-all';
+  var BUILD='2027-01-01-present-bible-full';
   function layout(){
     try{
       var on=document.body.classList.contains('pres-on')&&
@@ -25672,7 +25681,7 @@ body.pres-on:not(.preview-mode) #pno-scroll-hint{
 })();
 </script>
 <style id="mobile-compact-all-css">
-/* ===== Mobile compact everywhere (2027-01-01-mobile-compact-all) =====
+/* ===== Mobile compact everywhere (2027-01-01-present-bible-full) =====
    Phone only. Buttons 40-44px, UI text 13-14px, tight padding.
    Reading text (verses, sermon blocks, Present card) is NOT shrunk. */
 @media (max-width:760px){
@@ -25918,6 +25927,572 @@ body.pres-on:not(.preview-mode) #pno-scroll-hint{
     if(b) setTimeout(collapseLib,350);
   },true);
   window.addEventListener('load',function(){ setTimeout(collapseLib,600); });
+})();
+</script>
+<style id="present-point-groups-css">
+/* Present point groups: a toggle point + its child blocks = ONE slide.
+   Point title, verse, explanation, illustration, today, prayer together.
+   Preview/editor/other untouched. */
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .blk.grp-cur{display:block!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point>h1,
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point>.pser,
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point>.muted{display:none!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point{
+  max-height:calc(100dvh - 178px)!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  padding:42px 16px 14px!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur{
+  margin:0 0 8px!important;padding:0!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur .bt{
+  font-size:16px!important;line-height:1.42!important;margin:0!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point.pg-lg .blk.grp-cur .bt{font-size:15px!important;line-height:1.4!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur[data-t="toggle"] .bt{
+  font-size:22px!important;line-height:1.3!important;font-weight:800!important;
+  color:var(--card-ac)!important;padding:8px 10px!important;margin:0 0 10px!important;
+  background:color-mix(in srgb,var(--card-ac) 12%,transparent)!important;
+  border-left:5px solid var(--card-ac)!important;border-radius:0 12px 12px 0!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur[data-t="toggle"] .mk{display:none!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur[data-t="quote"] .bt{
+  font-size:16.5px!important;font-style:italic;padding:6px 10px!important;
+  border-left:4px solid var(--card-ac)!important;
+  background:color-mix(in srgb,var(--card-ac) 8%,transparent)!important;border-radius:0 10px 10px 0}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur[data-t="callout"] .bt{
+  font-size:15.5px!important;padding:8px 10px!important;border-radius:12px!important;
+  background:color-mix(in srgb,var(--card-ac) 10%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--card-ac) 35%,transparent)!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur.pg-refrain .bt{
+  font-size:13.5px!important;line-height:1.4!important;opacity:.85;
+  padding-top:6px!important;border-top:1px dashed color-mix(in srgb,var(--card-ac) 45%,transparent)}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point mark.kw{font-size:1.04em!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur .attimg{
+  max-height:42dvh!important;width:100%!important;object-fit:contain!important}
+@media (min-width:761px){
+  body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point{padding:48px 30px 20px!important}
+  body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur .bt{font-size:19px!important}
+  body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point.pg-lg .blk.grp-cur .bt{font-size:17.5px!important}
+  body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur[data-t="toggle"] .bt{font-size:27px!important}
+}
+
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur{opacity:1!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur .bt{color:var(--tx,#1c1533)!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur:not([data-t="toggle"])>.bt{border-left:none!important;padding-left:2px!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .vref{
+  display:inline-block!important;padding:0 8px!important;margin:1px 2px!important;
+  font-size:.92em!important;line-height:1.5!important;border-radius:999px!important;vertical-align:baseline!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur.pg-refrain{display:none!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur{margin-bottom:6px!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur .bt{font-size:15px!important;line-height:1.38!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point.pg-lg .blk.grp-cur .bt{font-size:14.5px!important;line-height:1.37!important}
+body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur[data-t="toggle"] .bt{font-size:20px!important;margin-bottom:8px!important}
+@media (min-width:761px){
+  body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur .bt{font-size:18px!important}
+  body.pg-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.grp-cur[data-t="toggle"] .bt{font-size:25px!important}
+}
+</style>
+<script id="present-point-groups">
+(function(){
+'use strict';
+function visBlks(){return Array.prototype.slice.call(document.querySelectorAll('#pres #pb2 .blk:not(.hid)'))}
+function blkData(el){try{return (typeof cur!=='undefined'&&cur&&cur.blocks)?cur.blocks[+el.dataset.i]:null}catch(e){return null}}
+function lvlOf(el){var b=blkData(el);if(b&&typeof b.lvl==='number')return b.lvl;
+  var m=/--lvl:\s*(\d+)/.exec(el.getAttribute('style')||'');return m?+m[1]:0}
+function clean(t){return String(t||'').replace(/\s+/g,' ').trim()}
+function titleOf(el){var bt=el.querySelector('.bt');return clean(bt?bt.textContent:el.textContent).replace(/(\d+:\d+)(?=[^\s\d])/g,'$1 ')}
+function groups(){
+  var blks=visBlks(),gs=[],curG=null;
+  blks.forEach(function(el,i){
+    var t=el.getAttribute('data-t')||'';
+    if(t==='toggle'){curG={start:i,end:i,els:[el],toggle:el};gs.push(curG)}
+    else if(curG&&lvlOf(el)>=1){curG.end=i;curG.els.push(el)}
+    else{curG={start:i,end:i,els:[el],toggle:null};gs.push(curG)}
+  });
+  return {blks:blks,gs:gs};
+}
+function groupOf(gs,i){for(var k=0;k<gs.length;k++)if(i>=gs[k].start&&i<=gs[k].end)return k;return -1}
+function isGrouped(gs){return gs.some(function(g){return g.toggle&&g.els.length>1})}
+var enforcing=false,lastSig='';
+function enforce(){
+  if(enforcing)return;
+  try{
+    var pres=document.getElementById('pres');
+    if(!pres||document.body.classList.contains('preview-mode')||
+       !pres.classList.contains('pres-ser')||!pres.classList.contains('focus-one')||
+       !document.body.classList.contains('pres-on')){if(document.body.classList.contains('pg-on'))document.body.classList.remove('pg-on');return}
+    var d=groups();if(!d.blks.length||!isGrouped(d.gs)){if(document.body.classList.contains('pg-on'))document.body.classList.remove('pg-on');return}
+    var sig0=(typeof pi==='number'?pi:0)+'|'+d.gs.length+'|'+d.blks.length+'|'+pres.className;
+    var gi0=groupOf(d.gs,(typeof pi==='number')?pi:0);if(gi0<0)gi0=0;
+    var pc0=pres.querySelector('.pc'),pg0=pres.querySelector('#pg'),nxt0=document.getElementById('present-next');
+    var wantLabel=(gi0+1)+' / '+d.gs.length;
+    var wantNext=gi0+1<d.gs.length?('Next: '+titleOf(d.gs[gi0+1].toggle||d.gs[gi0+1].els[0]).slice(0,90)):'Next: End / Prayer';
+    if(sig0===lastSig&&document.body.classList.contains('pg-on')&&pres.querySelector('#pb2 .blk.grp-cur')&&
+       pc0&&(pc0.getAttribute('data-slide-label')||'').indexOf(wantLabel)===0&&
+       pg0&&pg0.textContent===wantLabel&&(!nxt0||nxt0.textContent===wantNext))return;
+    lastSig=sig0;
+    enforcing=true;
+    if(!document.body.classList.contains('pg-on'))document.body.classList.add('pg-on');
+    var curIdx=(typeof pi==='number')?pi:0;
+    var gi=groupOf(d.gs,curIdx);if(gi<0)gi=0;
+    var g=d.gs[gi];
+    d.blks.forEach(function(el){el.classList.remove('grp-cur')});
+    g.els.forEach(function(el){
+      el.classList.add('grp-cur');
+      el.classList.toggle('pg-refrain',/→/.test(el.textContent)&&el.getAttribute('data-t')==='p'&&clean(el.textContent).length<220);
+    });
+    var pc=pres.querySelector('.pc');
+    var chars=g.els.reduce(function(s,el){return s+clean(el.textContent).length},0);
+    if(pc){
+      pc.classList.toggle('pg-point',!!g.toggle);
+      pc.classList.toggle('pg-lg',chars>850);
+      pc.setAttribute('data-pg-slides',String(d.gs.length));
+      pc.setAttribute('data-pg-index',String(gi+1));
+      var name=g.toggle?titleOf(g.toggle):titleOf(g.els[0]);
+      pc.setAttribute('data-slide-label',(gi+1)+' / '+d.gs.length+(g.toggle?' · '+name.slice(0,30):''));
+      if(g.toggle){var b=blkData(g.toggle);
+        if(b&&/^#[0-9a-fA-F]{6}$/.test(b.tgcol||'')){
+          pres.style.setProperty('--card-ac',b.tgcol);pres.style.setProperty('--ac',b.tgcol);
+          document.documentElement.style.setProperty('--present-group-colour',b.tgcol);
+          document.documentElement.style.setProperty('--present-uniform',b.tgcol);
+        }}
+      pc.scrollTop=0;
+    }
+    var label=(gi+1)+' / '+d.gs.length;
+    var pg=pres.querySelector('#pg');if(pg&&pg.textContent!==label)pg.textContent=label;
+    var pfc=pres.querySelector('#pfc');if(pfc&&pfc.textContent!==label)pfc.textContent=label;
+    var spot=pres.querySelector('#pspot');if(spot)spot.textContent='Point '+label;
+    var pbi=pres.querySelector('#pbi');if(pbi)pbi.style.width=Math.round((gi+1)/d.gs.length*100)+'%';
+    var nxt=document.getElementById('present-next');
+    if(nxt){
+      var nt=gi+1<d.gs.length?('Next: '+titleOf(d.gs[gi+1].toggle||d.gs[gi+1].els[0]).slice(0,90)):'Next: End / Prayer';
+      if(nxt.textContent!==nt)nxt.textContent=nt;
+    }
+  }catch(e){}
+  enforcing=false;
+}
+function queue(){requestAnimationFrame(enforce);setTimeout(enforce,90);setTimeout(enforce,320)}
+try{
+  if(typeof stepTo==='function'&&!window.__pgStepWrapped){
+    window.__pgStepWrapped=true;
+    var origStepTo=stepTo;
+    stepTo=function(i,opt){
+      try{
+        var pres=document.getElementById('pres');
+        if(pres&&pres.classList.contains('pres-ser')&&pres.classList.contains('focus-one')&&
+           !document.body.classList.contains('preview-mode')){
+          var d=groups();
+          if(d.blks.length&&isGrouped(d.gs)){
+            var curIdx=(typeof pi==='number')?pi:i;
+            var gi=groupOf(d.gs,curIdx);if(gi<0)gi=groupOf(d.gs,i);
+            var target;
+            if(Math.abs(i-curIdx)>1){var tj=groupOf(d.gs,Math.max(0,Math.min(d.blks.length-1,i)));target=tj>=0?d.gs[tj].start:i}
+            else if(i>curIdx)target=d.gs[Math.min(d.gs.length-1,gi+1)].start;
+            else if(i<curIdx)target=d.gs[Math.max(0,gi-1)].start;
+            else target=d.gs[gi].start;
+            var r=origStepTo(target,opt);queue();return r;
+          }
+        }
+      }catch(e){}
+      var r2=origStepTo(i,opt);queue();return r2;
+    };
+  }
+}catch(e){}
+new MutationObserver(function(){if(!enforcing)queue()}).observe(document.body,
+  {subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('click',function(){setTimeout(queue,60)},true);
+window.__presentPointGroups={groups:function(){var d=groups();return d.gs.map(function(g){
+  return {start:g.start,end:g.end,count:g.els.length,toggle:!!g.toggle,
+          title:titleOf(g.toggle||g.els[0]).slice(0,80)}})},enforce:enforce};
+queue();
+})();
+</script>
+<style id="bible-reading-present-controls-css">
+/* Bible reading + Present controls (2027-01-01-present-bible-full)
+   Mobile Bible text is capped neat (saved huge size clamped in display);
+   Present dock/header hidden, controls always visible. Prayer banner kept. */
+@media (max-width:760px){
+  /* --- Bible reading: normal neat size, no word-per-line --- */
+  #app{font-size:var(--bible-fs,20px)!important}
+  .bbnav{padding:6px 7px!important;gap:5px!important;margin:0 0 7px!important;
+    border-radius:12px!important}
+  .bbnav .row1,.bbnav .row2{gap:5px!important;min-height:0!important}
+  .bbnav #sb,.bbnav #sc{height:38px!important;min-height:38px!important;
+    font-size:14px!important;padding:3px 8px!important}
+  .bbnav .tseg button{height:34px!important;min-height:34px!important;
+    font-size:12.5px!important;padding:3px 8px!important}
+  .bbnav .nvg button,.bbnav .bmore{width:36px!important;min-width:36px!important;
+    height:38px!important;min-height:38px!important;padding:0!important}
+  .chinfo{font-size:12px!important;line-height:1.35!important;
+    padding:4px 2px 0!important;margin:0!important}
+  #bt{padding:9px 11px 12px!important;border-radius:12px!important}
+  #bt .verse{font-size:var(--bible-fs,20px)!important;line-height:1.45!important;
+    padding:4px 3px!important;margin:0 0 2px!important;
+    overflow-wrap:break-word!important;word-break:normal!important;
+    hyphens:none!important;text-align:left!important}
+  #bt .verse .w{overflow-wrap:break-word!important;word-break:normal!important}
+  #bt .vn{display:inline-block!important;vertical-align:super!important;
+    font-size:12px!important;line-height:1.2!important;min-width:0!important;
+    padding:1px 5px!important;margin:0 6px 0 0!important;border-radius:6px!important}
+  #bt .vnote,#bt .vedit,#bt .vprom{font-size:11px!important;padding:1px 7px!important;
+    margin-right:5px!important;vertical-align:middle!important}
+  #bt .vpins{margin:4px 0 6px!important}
+  #bt .vpin{padding:7px 9px!important;font-size:13px!important;line-height:1.35!important}
+  #bt .xrl{margin:4px 0 6px!important;padding:5px 6px!important}
+}
+/* --- Present: app chrome hidden, controls always visible --- */
+body.pres-on:not(.preview-mode) header,
+body.pres-on:not(.preview-mode) #dock,
+body.pres-on:not(.preview-mode) #tabs,
+body.pres-on:not(.preview-mode) #spbotbar{display:none!important}
+body.pres-on:not(.preview-mode) #pres{z-index:120!important}
+body.pres-on:not(.preview-mode) #pres .pgrip{display:none!important}
+body.pres-on:not(.preview-mode) #pres .pb{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  transform:none!important;opacity:1!important;visibility:visible!important;
+  pointer-events:auto!important;z-index:140!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:center!important;gap:4px!important;overflow:hidden!important;
+  min-height:58px!important;box-sizing:border-box!important;
+  padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)!important;
+  background:color-mix(in srgb,var(--bg) 97%,transparent)!important;
+  border-top:1px solid var(--bd)!important}
+body.pres-on:not(.preview-mode) #pres .pb #pg,
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #ptm,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #ptm{
+  display:inline-block!important;font-size:12px!important;line-height:1.2!important;
+  white-space:nowrap!important;flex:0 1 auto!important;min-width:0!important}
+body.pres-on:not(.preview-mode) #pres .pb #pv,
+body.pres-on:not(.preview-mode) #pres .pb #nx,
+body.pres-on:not(.preview-mode) #pres .pb #pa-blank,
+body.pres-on:not(.preview-mode) #pres .pb #px,
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #pmo,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #pmo{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;height:44px!important;min-height:44px!important;max-height:44px!important}
+body.pres-on:not(.preview-mode) #pres .pb #pv,
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #nx,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #nx{min-width:50px!important;font-size:20px!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #pa-blank,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #pa-blank{min-width:56px!important;font-size:13px!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #px,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #px{min-width:46px!important;font-size:16px!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #pmo,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #pmo{min-width:42px!important}
+body.pres-on:not(.preview-mode) #pres .pb:not(.more) #sw,
+body.pres-on:not(.preview-mode) #pres .pb:not(.more) #pfo,
+body.pres-on:not(.preview-mode) #pres .pb:not(.more) #pm,
+body.pres-on:not(.preview-mode) #pres .pb:not(.more) #pp,
+body.pres-on:not(.preview-mode) #pres .pb:not(.more) #fs{display:none!important}
+body.pres-on:not(.preview-mode) #present-next{
+  display:block!important;z-index:135!important;pointer-events:none!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 68px)!important;transform:none!important;
+  left:12px!important;right:12px!important;max-width:none!important;
+  font-size:13px!important;line-height:1.3!important;padding:7px 12px!important;
+  box-sizing:border-box!important}
+body.pres-on:not(.preview-mode) #present-timer{
+  display:block!important;z-index:135!important;
+  top:calc(env(safe-area-inset-top,0px) + 10px)!important;right:12px!important;
+  font-size:13px!important;padding:5px 11px!important}
+@media (min-width:761px){
+  body.pres-on:not(.preview-mode) #present-next{
+    left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+    max-width:min(92vw,760px)!important}
+}
+</style>
+<script id="bible-reading-present-controls">
+(function(){
+'use strict';
+function mobile(){return window.innerWidth<=760}
+function clampFs(v){v=+v;if(!isFinite(v)||!v)v=20;return Math.max(16,Math.min(24,v))}
+function curSize(){try{return (typeof S!=='undefined'&&S&&S.set)?S.set.size:20}catch(e){return 20}}
+function paintFs(){
+  try{
+    var fs=clampFs(curSize());
+    if(document.documentElement.style.getPropertyValue('--bible-fs')!==fs+'px')
+      document.documentElement.style.setProperty('--bible-fs',fs+'px');
+    var app=document.getElementById('app');
+    if(app&&app.style.fontSize!==fs+'px')app.style.fontSize=fs+'px';
+    try{if(typeof S!=='undefined'&&S&&S.set&&S.set.size!==fs){S.set.size=fs;if(window.__pjBootDone&&typeof save==='function')save();}}catch(e2){}
+    return fs;
+  }catch(e){return 20}
+}
+/* A- / A+ on mobile: 16..24 only, saved huge size comes back to range */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#fp,#fm'):null;
+  if(!b||b.closest('#pres'))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  try{
+    var base=clampFs(curSize());
+    var next=b.id==='fp'?Math.min(24,base+2):Math.max(16,base-2);
+    if(typeof S!=='undefined'&&S&&S.set)S.set.size=next;
+    if(typeof applySet==='function')applySet();
+    paintFs();
+    if(typeof save==='function')save();
+  }catch(err){paintFs()}
+},true);
+function ensureBlank(pres){
+  var pb=pres.querySelector('.pb');if(!pb)return;
+  if(!pb.querySelector('#pa-blank')){
+    var b=document.createElement('button');
+    b.type='button';b.id='pa-blank';b.textContent='Blank';
+    b.title='Blank screen (B)';b.setAttribute('aria-label','Blank screen');
+    b.addEventListener('click',function(ev){
+      ev.stopPropagation();
+      var bl=document.getElementById('blank');
+      if(!bl){bl=document.createElement('div');bl.id='blank';document.body.appendChild(bl);
+        bl.addEventListener('click',function(){bl.classList.remove('on')});}
+      bl.classList.toggle('on');
+    });
+    ['touchstart','pointerdown'].forEach(function(t){
+      b.addEventListener(t,function(ev){ev.stopPropagation()})});
+    var px=pb.querySelector('#px');
+    if(px)pb.insertBefore(b,px);else pb.appendChild(b);
+  }
+  var pv=pb.querySelector('#pv'),nx=pb.querySelector('#nx'),px2=pb.querySelector('#px');
+  if(pv)pv.setAttribute('aria-label','Previous');
+  if(nx)nx.setAttribute('aria-label','Next');
+  if(px2){px2.setAttribute('aria-label','Exit');px2.title='Exit'}
+  var pg=pb.querySelector('#pg'),pc=pres.querySelector('.pc');
+  if(pg&&!pg.textContent.trim()&&pc){
+    var lab=pc.getAttribute('data-slide-label')||'';
+    var m=lab.match(/^\d+\s*\/\s*\d+/);if(m)pg.textContent=m[0];
+  }
+}
+function tick(){
+  paintFs();
+  try{
+    if(document.body.classList.contains('pres-on')&&
+       !document.body.classList.contains('preview-mode')){
+      var pres=document.getElementById('pres');
+      if(pres)ensureBlank(pres);
+    }
+  }catch(e){}
+}
+var pending=false;
+function queue(){if(pending)return;pending=true;
+  requestAnimationFrame(function(){pending=false;tick()})}
+new MutationObserver(queue).observe(document.body,
+  {subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+window.addEventListener('resize',queue);
+window.addEventListener('orientationchange',function(){setTimeout(queue,150)});
+setInterval(tick,700);
+tick();queue();
+window.__bibleReadingPresentControls={paintFs:paintFs,clampFs:clampFs,ensureBlank:ensureBlank};
+})();
+</script>
+
+<style id="verified-all-style">
+.cheadt{font-size:16px!important;line-height:1.35!important;margin:10px 0 5px!important}
+.cncard{padding:10px 12px!important}
+.cncard-b{font-size:15px!important;line-height:1.5!important}
+.spkjv{font-size:15px!important;line-height:1.45!important}
+@media(max-width:760px){
+  .cheadt{font-size:15px!important}
+  .spkjv{font-size:14.5px!important}
+  #wt-bar{flex-wrap:wrap!important;overflow-x:visible!important;row-gap:5px!important}
+  #wt-bar>*{flex:0 1 auto!important}
+  #fn{display:none!important}
+}
+</style>
+<script id="verified-all">
+(function(){
+'use strict';
+function labelDiary(){try{document.querySelectorAll('button[title]').forEach(function(b){if(b.title&&!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.title)});}catch(e){}}
+labelDiary();setInterval(labelDiary,1500);
+var bannerTried=0;
+var bannerTimer=setInterval(function(){
+  try{
+    if(window.__pjBootDone&&typeof checkBackupNudge==='function'&&typeof maybeShowBackupBanner==='function'){
+      checkBackupNudge();maybeShowBackupBanner();
+      if(document.querySelector('.backup-banner')||++bannerTried>8)clearInterval(bannerTimer);
+    }
+  }catch(e){clearInterval(bannerTimer)}
+},700);
+window.__pjVerifiedAll=1;
+})();
+</script>
+<style id="present-bible-full-css">
+/* Present Bible full (2027-01-01-present-bible-full):
+   - More (⋯) menu wraps to a second row: Bible/One/A-/A+/Full fully visible,
+     never half cut at the screen edge.
+   - Scripture block in Present shows the whole verse, not only the reference.
+   - Reference chips compact; unfolded verse panel full card width.
+   - Bible mode in Present is a full-width sheet, neat verse size, book bar
+     clear of the prayer banner, no stale sermon Next bar over verses.
+   Prayer banner kept as notification; dock hidden; point groups kept. */
+
+/* ---- controls: two neat rows when More is open ---- */
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb{overflow:visible!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #pa-blank,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #pa-blank{order:1!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #pv,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #pv{order:2!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #pg,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #pg{order:3!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #nx,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #nx{order:4!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #pmo,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #pmo{order:5!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #ptm,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #ptm{order:6!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb #px,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb #px{order:7!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb.more,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb.more{
+  flex-wrap:wrap!important;overflow:visible!important;height:auto!important;max-height:none!important;
+  row-gap:6px!important;padding-top:8px!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb.more::before,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb.more::before{
+  content:""!important;flex:0 0 100%!important;order:8!important;height:0!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb.more #sw,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb.more #sw,
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb.more #pfo,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb.more #pfo,
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb.more #pm,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb.more #pm,
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb.more #pp,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb.more #pp,
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pb.more #fs,
+body.pres-on:not(.preview-mode) #pres.pres-bible .pb.more #fs{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  order:9!important;flex:0 0 auto!important;height:44px!important;min-height:44px!important;
+  max-height:44px!important;padding:0 14px!important;font-size:14px!important;font-weight:700!important;
+  border-radius:12px!important;white-space:nowrap!important}
+/* Next + scroll hint sit above the (possibly two-row) control bar */
+body.pres-on:not(.preview-mode) #present-next{
+  bottom:calc(env(safe-area-inset-bottom,0px) + var(--pbf-pb,58px) + 10px)!important}
+body.pres-on:not(.preview-mode) #pno-scroll-hint{
+  bottom:calc(env(safe-area-inset-bottom,0px) + var(--pbf-pb,58px) + var(--pcm-next,36px) + 18px)!important;
+  z-index:138!important}
+/* card clears prayer banner on top and controls/Next at bottom */
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one{
+  padding-top:calc(env(safe-area-inset-top,0px) + var(--pj-banner-h,0px) + 46px)!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc{
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)
+    - var(--pj-banner-h,0px) - var(--pbf-pb,58px) - var(--pcm-next,36px) - 72px)!important}
+
+/* ---- scripture block: whole verse visible in Present ---- */
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .blk.scr .mk{display:none!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .blk.scr .bt.scrbt{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .blk.scr .scrref.pfref{
+  display:flex!important;width:100%!important;box-sizing:border-box!important;
+  align-items:center!important;justify-content:space-between!important;gap:8px!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .blk.scr .scrtxt{
+  display:block!important;width:100%!important;box-sizing:border-box!important;
+  margin-top:10px!important;padding:10px 12px!important;border-radius:12px!important;
+  font-size:19px!important;line-height:1.5!important;font-weight:600!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+  background:color-mix(in srgb,var(--card-ac,#7c3aed) 9%,transparent)!important;
+  border-left:5px solid var(--card-ac,#7c3aed)!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc.pg-point .blk.scr .scrtxt{
+  font-size:17px!important}
+
+/* ---- reference chips compact, panel full width ---- */
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .vref{
+  display:inline-block!important;min-height:0!important;height:auto!important;
+  padding:3px 9px!important;margin:1px 2px!important;
+  font-size:.95em!important;line-height:1.35!important;border-radius:999px!important;
+  vertical-align:baseline!important;white-space:normal!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .pfpanel{
+  display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  margin:8px 0 10px!important;padding:10px 12px!important;
+  font-size:15.5px!important;line-height:1.45!important;
+  overflow-wrap:break-word!important;word-break:normal!important}
+body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .pfpanel .pfhead{
+  font-size:14px!important;margin-bottom:4px!important}
+
+/* ---- Bible mode in Present: full-width sheet, neat size ---- */
+body.pres-on:not(.preview-mode) #pres.pres-bible{
+  padding:calc(env(safe-area-inset-top,0px) + var(--pj-banner-h,0px) + 16px) 8px
+    calc(env(safe-area-inset-bottom,0px) + var(--pbf-pb,58px) + 26px)!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;display:block!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible .pc{
+  width:min(94vw,900px)!important;max-width:min(94vw,900px)!important;
+  margin:0 auto!important;padding:0 2px!important;box-sizing:border-box!important;
+  font-size:clamp(16px,var(--ps,20px),24px)!important;line-height:1.5!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible .pc>.bar{
+  display:flex!important;position:sticky!important;
+  top:calc(var(--pj-banner-h,0px) + 4px)!important;z-index:6!important;
+  margin:0 0 10px!important;padding:6px!important;border-radius:14px!important;
+  background:color-mix(in srgb,var(--bg) 94%,transparent)!important;
+  backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible .pnav{
+  display:flex!important;width:100%!important;min-height:44px!important;height:44px!important;
+  align-items:center!important;justify-content:space-between!important;
+  padding:0 14px!important;font-size:16px!important;font-weight:800!important;border-radius:12px!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible #pbt{padding-bottom:10px!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible .cnbar{display:none!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible #pbt .verse{
+  font-size:1em!important;line-height:1.5!important;margin:0 0 .7em!important;
+  padding:2px 2px!important;overflow-wrap:break-word!important;word-break:normal!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible #pbt .vn{
+  display:inline-block!important;font-size:12px!important;line-height:1.2!important;
+  padding:1px 6px!important;margin:0 7px 0 0!important;vertical-align:super!important;border-radius:6px!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible .vstudy{
+  font-size:13px!important;line-height:1.45!important;margin:.35em 0 .1em!important;
+  padding-left:.7em!important;max-width:100%!important}
+body.pres-on:not(.preview-mode) #pres.pres-bible .vstudy .vs-r{
+  font-size:13px!important;padding:2px 8px!important;margin:0 4px 4px 0!important;line-height:1.35!important}
+/* no stale sermon Next bar over Bible verses */
+body.pres-on:not(.preview-mode):has(#pres.pres-bible) #present-next{display:none!important}
+body.pres-on:not(.preview-mode):has(#pres.pres-bible) #pno-scroll-hint{display:none!important}
+body.pres-on:not(.preview-mode):has(#pres.pres-bible) #present-timer{display:none!important}
+@media (min-width:761px) and (pointer:fine){
+  body.pres-on:not(.preview-mode) #pres.pres-ser.focus-one .pc .blk.scr .scrtxt{font-size:26px!important}
+  body.pres-on:not(.preview-mode) #pres.pres-bible .pc{
+    font-size:clamp(18px,var(--ps,28px),34px)!important}
+  body.pres-on:not(.preview-mode) #pres.pres-bible .vstudy{font-size:15px!important}
+}
+</style>
+<script id="present-bible-full">
+(function(){
+'use strict';
+var BUILD='2027-01-01-present-bible-full';
+function measure(){
+  try{
+    var pres=document.getElementById('pres');
+    var on=document.body.classList.contains('pres-on')&&pres&&!pres.classList.contains('hide');
+    /* prayer banner height (kept, just clear it) */
+    var bh=0;
+    document.querySelectorAll('body>*').forEach(function(e){
+      if(e===pres||e.id==='present-next'||e.id==='present-timer'||e.id==='pno-scroll-hint')return;
+      var cs=getComputedStyle(e);if(cs.position!=='fixed')return;
+      var r=e.getBoundingClientRect();
+      if(r.top<24&&r.height>=36&&r.height<=140&&r.width>innerWidth*0.5&&cs.display!=='none'&&cs.visibility!=='hidden')
+        bh=Math.max(bh,Math.round(r.bottom));
+    });
+    document.documentElement.style.setProperty('--pj-banner-h',(on?bh:0)+'px');
+    /* control bar height (one or two rows) */
+    var pb=pres?pres.querySelector('.pb'):null;
+    if(pb){var h=Math.round(pb.getBoundingClientRect().height);
+      if(h>0){document.documentElement.style.setProperty('--pbf-pb',h+'px');
+              document.documentElement.style.setProperty('--pcm-pb',h+'px');}}
+    /* scripture verse always open in Present */
+    if(on&&pres.classList.contains('pres-ser')&&!document.body.classList.contains('preview-mode')){
+      pres.querySelectorAll('.blk.scr').forEach(function(b){
+        b.classList.add('pfopen');
+        b.querySelectorAll('[aria-expanded]').forEach(function(x){x.setAttribute('aria-expanded','true')});
+      });
+    }
+  }catch(e){}
+}
+document.addEventListener('click',function(ev){
+  setTimeout(measure,60);setTimeout(measure,350);
+  /* after unfolding a reference, bring the verse panel into view in the card */
+  try{
+    var chip=ev.target.closest&&ev.target.closest('#pres .vref');
+    if(chip&&document.body.classList.contains('pres-on')){
+      setTimeout(function(){
+        var panel=document.querySelector('#pres .pfpanel');
+        if(panel)panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+        measure();
+      },120);
+    }
+  }catch(e){}
+},true);
+window.addEventListener('resize',measure);
+setInterval(measure,700);measure();
+window.__presentBibleFull=BUILD;
 })();
 </script>
 </body></html>
